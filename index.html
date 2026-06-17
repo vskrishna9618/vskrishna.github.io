@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MVSK — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#141414;color:#fff;font-family:'Inter',sans-serif;overflow-x:hidden;}
+
+/* ── INTRO ── */
+#intro{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:1000;flex-direction:column;}
+#intro-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,12vw,9rem);color:#e50914;letter-spacing:0.06em;opacity:0;animation:fadeInName 1.4s ease 0.4s forwards;}
+#intro-bar{width:0;height:3px;background:#e50914;margin-top:18px;animation:growBar 1.2s ease 1.6s forwards;}
+@keyframes fadeInName{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+@keyframes growBar{from{width:0}to{width:60%}}
+
+/* ── WHO'S WATCHING ── */
+#who{position:fixed;inset:0;background:#141414;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:900;}
+#who h1{font-size:clamp(1.8rem,5vw,3.5rem);font-weight:400;margin-bottom:48px;color:#fff;}
+.profiles{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;}
+.profile{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform 0.2s;}
+.profile:hover{transform:scale(1.08);}
+.profile:hover .pname{color:#fff;}
+.pavatar{width:130px;height:130px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;border:3px solid transparent;transition:border-color 0.2s;position:relative;overflow:hidden;}
+.profile:hover .pavatar{border-color:#fff;}
+.pavatar-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem;}
+.pname{margin-top:12px;font-size:1rem;color:#808080;transition:color 0.2s;}
+
+/* ── DOCUMENT ANIMATION ── */
+#doc-anim{position:fixed;inset:0;background:#141414;display:none;align-items:center;justify-content:center;z-index:850;flex-direction:column;}
+.doc-container{position:relative;width:260px;height:340px;}
+.doc-sheet{position:absolute;width:220px;height:280px;background:#1e1e1e;border:1px solid #333;border-radius:6px;display:flex;flex-direction:column;padding:20px;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,0.6);}
+.doc-sheet.main{left:20px;top:30px;background:#1a1a2e;border-color:#e50914;z-index:3;}
+.doc-sheet.behind1{left:10px;top:20px;background:#111;z-index:2;transform:rotate(-3deg);}
+.doc-sheet.behind2{left:30px;top:40px;background:#111;z-index:1;transform:rotate(3deg);}
+.doc-line{height:8px;background:#333;border-radius:4px;}
+.doc-line.red{background:#e50914;width:60%;}
+.doc-line.w80{width:80%;}
+.doc-line.w60{width:60%;}
+.doc-line.w90{width:90%;}
+.doc-line.w40{width:40%;}
+.doc-loader{margin-top:40px;display:flex;gap:8px;}
+.doc-dot{width:10px;height:10px;border-radius:50%;background:#e50914;animation:dotBounce 1s infinite;}
+.doc-dot:nth-child(2){animation-delay:0.15s;}
+.doc-dot:nth-child(3){animation-delay:0.3s;}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+.doc-text{color:#808080;font-size:14px;margin-top:18px;letter-spacing:0.05em;}
+
+/* ── MAIN APP ── */
+#app{display:none;min-height:100vh;}
+
+/* ── NAVBAR ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 48px;display:flex;align-items:center;gap:36px;background:linear-gradient(to bottom,rgba(0,0,0,0.9) 0%,transparent 100%);transition:background 0.3s;}
+nav.scrolled{background:rgba(20,20,20,0.97);}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:#e50914;letter-spacing:0.05em;text-decoration:none;margin-right:20px;}
+.nav-links{display:flex;gap:20px;list-style:none;}
+.nav-links a{color:#e5e5e5;text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+.nav-links a:hover{color:#b3b3b3;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:16px;}
+.profile-icon{width:34px;height:34px;border-radius:6px;background:#e50914;display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;}
+
+/* ── HERO BANNER ── */
+.hero{position:relative;height:85vh;min-height:500px;display:flex;align-items:flex-end;padding:0 48px 80px;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,0.85) 40%,rgba(0,0,0,0.2) 100%),linear-gradient(to top,rgba(20,20,20,1) 0%,transparent 30%),url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1400&q=80') center/cover no-repeat;}
+.hero-content{position:relative;max-width:580px;}
+.hero-tag{font-size:0.75rem;font-weight:600;color:#e50914;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:10px;}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,5rem);line-height:1;color:#fff;margin-bottom:14px;}
+.hero-role{font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:14px;}
+.hero-desc{font-size:0.88rem;color:#ddd;line-height:1.65;margin-bottom:24px;max-width:520px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:4px;font-size:0.9rem;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:opacity 0.2s;}
+.btn:hover{opacity:0.85;}
+.btn-white{background:#fff;color:#000;}
+.btn-gray{background:rgba(109,109,110,0.7);color:#fff;}
+.btn-outline{background:transparent;color:#fff;border:2px solid #fff;}
+
+/* ── ROW SECTIONS ── */
+.section{padding:0 48px 48px;}
+.section-title{font-size:1.3rem;font-weight:700;margin-bottom:20px;color:#e5e5e5;}
+.cards-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none;}
+.cards-row::-webkit-scrollbar{display:none;}
+.card{flex:0 0 auto;position:relative;border-radius:6px;overflow:hidden;cursor:pointer;transition:transform 0.25s,box-shadow 0.25s;}
+.card:hover{transform:scale(1.05);box-shadow:0 12px 40px rgba(0,0,0,0.7);z-index:10;}
+.card-img{width:100%;height:100%;object-fit:cover;display:block;}
+.card-label{position:absolute;bottom:0;left:0;right:0;padding:28px 14px 12px;background:linear-gradient(to top,rgba(0,0,0,0.95) 0%,transparent 100%);font-size:0.9rem;font-weight:700;color:#fff;}
+.card-sub{font-size:0.72rem;color:#aaa;font-weight:400;margin-top:2px;}
+
+/* card sizes */
+.card-lg{width:280px;height:160px;}
+.card-md{width:220px;height:130px;}
+.card-sm{width:180px;height:120px;}
+
+/* color-based card backgrounds when no image */
+.cbg-blue{background:linear-gradient(135deg,#0d47a1,#1565c0);}
+.cbg-green{background:linear-gradient(135deg,#1b5e20,#2e7d32);}
+.cbg-orange{background:linear-gradient(135deg,#e65100,#f57c00);}
+.cbg-purple{background:linear-gradient(135deg,#4a148c,#6a1b9a);}
+.cbg-teal{background:linear-gradient(135deg,#004d40,#00695c);}
+.cbg-red{background:linear-gradient(135deg,#b71c1c,#c62828);}
+.cbg-indigo{background:linear-gradient(135deg,#1a237e,#283593);}
+.cbg-brown{background:linear-gradient(135deg,#3e2723,#4e342e);}
+.cbg-pink{background:linear-gradient(135deg,#880e4f,#ad1457);}
+.cbg-dark{background:linear-gradient(135deg,#212121,#424242);}
+
+/* card icon */
+.card-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);font-size:2.8rem;opacity:0.6;}
+
+/* ── MODAL ── */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-box{background:#181818;border-radius:10px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;position:relative;}
+.modal-hero{height:240px;position:relative;overflow:hidden;border-radius:10px 10px 0 0;}
+.modal-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;}
+.modal-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,#181818 0%,rgba(24,24,24,0.4) 60%,transparent 100%);}
+.modal-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:rgba(20,20,20,0.85);border:none;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;}
+.modal-body{padding:24px 28px 28px;}
+.modal-title{font-size:1.6rem;font-weight:700;margin-bottom:6px;}
+.modal-sub{font-size:0.82rem;color:#e50914;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;}
+.modal-desc{font-size:0.88rem;color:#d2d2d2;line-height:1.7;margin-bottom:18px;}
+.tag{display:inline-block;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#ccc;font-size:0.72rem;padding:3px 10px;border-radius:20px;margin:3px;}
+.bullet-list{list-style:none;padding:0;}
+.bullet-list li{font-size:0.85rem;color:#d2d2d2;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;gap:10px;}
+.bullet-list li::before{content:"▸";color:#e50914;flex-shrink:0;}
+
+/* ── FOOTER ── */
+footer{padding:40px 48px;border-top:1px solid #222;text-align:center;color:#555;font-size:0.8rem;}
+footer a{color:#e50914;text-decoration:none;}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.reveal.visible{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<!-- ── INTRO ── -->
+<div id="intro">
+  <div id="intro-name">MUMMAREDDY VENKATA SAI KRISHNA</div>
+  <div id="intro-bar"></div>
+</div>
+
+<!-- ── WHO'S WATCHING ── -->
+<div id="who">
+  <h1>Who's Watching?</h1>
+  <div class="profiles">
+    <div class="profile" onclick="selectProfile('Recruiter','💼')">
+      <div class="pavatar" style="background:#0d47a1;">
+        <div class="pavatar-bg">💼</div>
+      </div>
+      <div class="pname">Recruiter</div>
+    </div>
+    <div class="profile" onclick="selectProfile('Developer','👨‍💻')">
+      <div class="pavatar" style="background:#424242;">
+        <div class="pavatar-bg">👨‍💻</div>
+      </div>
+      <div class="pname">Developer</div>
+    </div>
+    <div class="profile" onclick="selectProfile('Stalker','🕵️')">
+      <div class="pavatar" style="background:#b71c1c;">
+        <div class="pavatar-bg">🕵️</div>
+      </div>
+      <div class="pname">Stalker</div>
+    </div>
+    <div class="profile" onclick="selectProfile('Adventurer','🚀')">
+      <div class="pavatar" style="background:#e65100;">
+        <div class="pavatar-bg">🚀</div>
+      </div>
+      <div class="pname">Adventurer</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DOCUMENT ANIMATION ── -->
+<div id="doc-anim">
+  <div class="doc-container">
+    <div class="doc-sheet behind2"></div>
+    <div class="doc-sheet behind1"></div>
+    <div class="doc-sheet main" id="doc-main">
+      <div class="doc-line red"></div>
+      <div class="doc-line w80"></div>
+      <div class="doc-line w60"></div>
+      <div style="height:8px;"></div>
+      <div class="doc-line w90"></div>
+      <div class="doc-line w40"></div>
+      <div class="doc-line w80"></div>
+      <div style="height:8px;"></div>
+      <div class="doc-line w60"></div>
+      <div class="doc-line w90"></div>
+      <div class="doc-line w40"></div>
+    </div>
+  </div>
+  <div class="doc-loader">
+    <div class="doc-dot"></div>
+    <div class="doc-dot"></div>
+    <div class="doc-dot"></div>
+  </div>
+  <div class="doc-text" id="doc-text">Loading your profile...</div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <nav id="navbar">
+    <a class="nav-logo" href="javascript:void(0)" onclick="scrollTo({top:0,behavior:'smooth'})">MVSK</a>
+    <ul class="nav-links">
+      <li><a href="javascript:void(0)" onclick="scrollTo(0,0)">Home</a></li>
+      <li><a href="javascript:void(0)" onclick="scrollSec('top-picks')">About</a></li>
+      <li><a href="javascript:void(0)" onclick="scrollSec('skills')">Skills</a></li>
+      <li><a href="javascript:void(0)" onclick="scrollSec('experience')">Experience</a></li>
+      <li><a href="javascript:void(0)" onclick="scrollSec('projects')">Projects</a></li>
+      <li><a href="javascript:void(0)" onclick="scrollSec('certifications')">Certifications</a></li>
+      <li><a href="javascript:void(0)" onclick="scrollSec('contact')">Hire Me</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="profile-icon" id="nav-profile-icon">💼</div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-tag">⭐ Featured Developer</div>
+      <div class="hero-name">MUMMAREDDY<br>VENKATA SAI KRISHNA</div>
+      <div class="hero-role">Software Developer &amp; AI/ML Engineer</div>
+      <div class="hero-desc">Computer Science graduate specializing in AI and ML with strong foundations in Data Structures, OOP, and Software Development. Passionate about building scalable, secure, high-performance applications. CGPA: 9.03/10</div>
+      <div class="hero-btns">
+        <a class="btn btn-white" href="https://linkedin.com/in/mvsk1" target="_blank">▶ &nbsp;Contact Me</a>
+        <button class="btn btn-gray" onclick="openModal('about')">ⓘ &nbsp;More Info</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP PICKS ROW -->
+  <div class="section reveal" id="top-picks">
+    <div class="section-title" id="top-picks-title">Today's Top Picks for <span style="color:#e50914;">Recruiter</span></div>
+    <div class="cards-row">
+      <div class="card card-lg cbg-blue" onclick="openModal('about')">
+        <div class="card-icon">👤</div>
+        <div class="card-label">About Me<div class="card-sub">Who I am</div></div>
+      </div>
+      <div class="card card-lg cbg-green" onclick="openModal('education')">
+        <div class="card-icon">🎓</div>
+        <div class="card-label">Education<div class="card-sub">B.Tech AI &amp; ML · CGPA 9.03</div></div>
+      </div>
+      <div class="card card-lg cbg-orange" onclick="openModal('experience')">
+        <div class="card-icon">💼</div>
+        <div class="card-label">Experience<div class="card-sub">SmartBridge Intern</div></div>
+      </div>
+      <div class="card card-lg cbg-purple" onclick="openModal('skills')">
+        <div class="card-icon">⚡</div>
+        <div class="card-label">Skills<div class="card-sub">Python, React, AWS &amp; more</div></div>
+      </div>
+      <div class="card card-lg cbg-teal" onclick="openModal('certifications')">
+        <div class="card-icon">🏆</div>
+        <div class="card-label">Certifications<div class="card-sub">IIT Delhi · NPCI · Quantum</div></div>
+      </div>
+      <div class="card card-lg cbg-red" onclick="openModal('projects')">
+        <div class="card-icon">🚀</div>
+        <div class="card-label">Projects<div class="card-sub">ML · Web Dev</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILLS ROW -->
+  <div class="section reveal" id="skills">
+    <div class="section-title">Technologies &amp; Skills</div>
+    <div class="cards-row">
+      <div class="card card-md cbg-indigo" onclick="openModal('python')">
+        <div class="card-icon" style="font-size:2rem;">🐍</div>
+        <div class="card-label">Python<div class="card-sub">ML · Automation · APIs</div></div>
+      </div>
+      <div class="card card-md cbg-blue" onclick="openModal('react')">
+        <div class="card-icon" style="font-size:2rem;">⚛️</div>
+        <div class="card-label">React / Next.js<div class="card-sub">Frontend</div></div>
+      </div>
+      <div class="card card-md cbg-green" onclick="openModal('backend')">
+        <div class="card-icon" style="font-size:2rem;">🟢</div>
+        <div class="card-label">Node.js / Express<div class="card-sub">Backend</div></div>
+      </div>
+      <div class="card card-md cbg-teal" onclick="openModal('databases')">
+        <div class="card-icon" style="font-size:2rem;">🗄️</div>
+        <div class="card-label">Databases<div class="card-sub">MongoDB · MySQL · PostgreSQL</div></div>
+      </div>
+      <div class="card card-md cbg-orange" onclick="openModal('cloud')">
+        <div class="card-icon" style="font-size:2rem;">☁️</div>
+        <div class="card-label">Cloud<div class="card-sub">AWS · GCP</div></div>
+      </div>
+      <div class="card card-md cbg-dark" onclick="openModal('devtools')">
+        <div class="card-icon" style="font-size:2rem;">🐳</div>
+        <div class="card-label">DevOps Tools<div class="card-sub">Docker · Kubernetes · Git</div></div>
+      </div>
+      <div class="card card-md cbg-purple" onclick="openModal('ml')">
+        <div class="card-icon" style="font-size:2rem;">🤖</div>
+        <div class="card-label">AI / ML<div class="card-sub">ANN · Data Science</div></div>
+      </div>
+      <div class="card card-md cbg-brown" onclick="openModal('java')">
+        <div class="card-icon" style="font-size:2rem;">☕</div>
+        <div class="card-label">Java &amp; C++<div class="card-sub">OOP · DSA</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE ROW -->
+  <div class="section reveal" id="experience">
+    <div class="section-title">Professional Experience</div>
+    <div class="cards-row">
+      <div class="card card-lg cbg-orange" style="width:340px;" onclick="openModal('experience')">
+        <div class="card-icon">💼</div>
+        <div class="card-label">Software Engineer Intern<div class="card-sub">SmartBridge · May–Aug 2025 · Remote</div></div>
+      </div>
+      <div class="card card-lg cbg-dark" style="width:260px;" onclick="openModal('sdlc')">
+        <div class="card-icon">🔄</div>
+        <div class="card-label">Full SDLC<div class="card-sub">Agile · Requirements → Deploy</div></div>
+      </div>
+      <div class="card card-lg cbg-indigo" style="width:260px;" onclick="openModal('apis')">
+        <div class="card-icon">🔌</div>
+        <div class="card-label">RESTful APIs<div class="card-sub">Python · SQL · Integration</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS ROW -->
+  <div class="section reveal" id="projects">
+    <div class="section-title">Projects</div>
+    <div class="cards-row">
+      <div class="card card-lg cbg-purple" style="width:320px;" onclick="openModal('churn')">
+        <div class="card-icon">📊</div>
+        <div class="card-label">Customer Churn Modelling<div class="card-sub">Python · ANN · Mar–Apr 2025</div></div>
+      </div>
+      <div class="card card-lg cbg-teal" style="width:280px;" onclick="openModal('music')">
+        <div class="card-icon">🎵</div>
+        <div class="card-label">Mini Music Player<div class="card-sub">HTML · CSS · JS · Feb–Mar 2025</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CERTIFICATIONS ROW -->
+  <div class="section reveal" id="certifications">
+    <div class="section-title">Certifications &amp; Awards</div>
+    <div class="cards-row">
+      <div class="card card-md cbg-red" onclick="openModal('hackathon')">
+        <div class="card-icon" style="font-size:2rem;">🥇</div>
+        <div class="card-label">FinFiesta Hackathon<div class="card-sub">Top 20 · IIT Delhi · NPCI</div></div>
+      </div>
+      <div class="card card-md cbg-blue" onclick="openModal('excel')">
+        <div class="card-icon" style="font-size:2rem;">📊</div>
+        <div class="card-label">Microsoft Excel<div class="card-sub">Data Analysis · Coursera</div></div>
+      </div>
+      <div class="card card-md cbg-indigo" onclick="openModal('quantum')">
+        <div class="card-icon" style="font-size:2rem;">⚛️</div>
+        <div class="card-label">Quantum Fundamentals<div class="card-sub">Top 3K / 65K · WISER</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTINUE WATCHING ROW -->
+  <div class="section reveal" id="contact">
+    <div class="section-title">Continue Watching</div>
+    <div class="cards-row">
+      <div class="card card-md cbg-pink" onclick="openModal('contact')">
+        <div class="card-icon" style="font-size:2rem;">📬</div>
+        <div class="card-label">Contact Me<div class="card-sub">Let's connect</div></div>
+      </div>
+      <div class="card card-md cbg-dark" onclick="openModal('github')">
+        <div class="card-icon" style="font-size:2rem;">💻</div>
+        <div class="card-label">GitHub<div class="card-sub">Check my code</div></div>
+      </div>
+      <div class="card card-md cbg-blue" onclick="openModal('linkedin')">
+        <div class="card-icon" style="font-size:2rem;">🔗</div>
+        <div class="card-label">LinkedIn<div class="card-sub">Professional network</div></div>
+      </div>
+      <div class="card card-md cbg-green" onclick="openModal('leetcode')">
+        <div class="card-icon" style="font-size:2rem;">🧩</div>
+        <div class="card-label">LeetCode<div class="card-sub">Problem solving</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p style="margin-bottom:8px;font-size:1rem;color:#e5e5e5;font-weight:600;">MUMMAREDDY VENKATA SAI KRISHNA</p>
+    <p>Software Developer &amp; AI/ML Engineer · Andhra Pradesh, India · +91-9014511724</p>
+    <p style="margin-top:10px;color:#333;">© 2026 MVSK Portfolio</p>
+  </footer>
+</div>
+
+<!-- ── MODAL ── -->
+<div id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-hero">
+      <div class="modal-hero-bg" id="modal-bg"></div>
+      <div class="modal-hero-overlay"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-sub" id="modal-sub"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+      <div id="modal-extra"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const modalData = {
+  about:{title:'About Me',sub:'Software Developer & AI/ML Engineer',bg:'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=700&q=80',desc:'Computer Science graduate specializing in Artificial Intelligence and Machine Learning. Strong foundations in Data Structures, OOP, and Software Development. Proficient in Python, Java, SQL, and Git with hands-on experience building applications and automation projects.',extra:'<div style="margin-top:12px;"><span class="tag">📞 +91-9014511724</span><span class="tag">📍 Andhra Pradesh, India</span><span class="tag">🎓 CGPA 9.03/10</span></div>'},
+  education:{title:'B.Tech CSE — AI & ML',sub:'Education · Graduated 2026',bg:'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=700&q=80',desc:'Aditya Institute of Technology and Management, Tekkali, Andhra Pradesh. Specialized in Artificial Intelligence and Machine Learning with a strong CGPA of 9.03/10.',extra:'<div style="margin-top:12px;"><span class="tag">🎓 CGPA: 9.03 / 10</span><span class="tag">📅 Graduated: 2026</span><span class="tag">🏛️ AITAM, Tekkali</span></div>'},
+  experience:{title:'Software Engineer Intern',sub:'SmartBridge · May 2025 – Aug 2025 · Remote',bg:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=700&q=80',desc:'Built RESTful APIs and integrated front-end and back-end components ensuring smooth data flow. Applied Agile methodologies and participated in code reviews. Contributed to the full SDLC from requirements to deployment.',extra:'<div style="margin-top:12px;"><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Databases</span><span class="tag">REST APIs</span><span class="tag">Agile</span></div>'},
+  skills:{title:'Skills & Technologies',sub:'Full Stack · Cloud · AI/ML',bg:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=700&q=80',desc:'Comprehensive skill set spanning frontend, backend, databases, cloud platforms, and AI/ML frameworks.',extra:'<ul class="bullet-list" style="margin-top:12px;"><li>Python · Java · C++ · SQL — Core languages</li><li>React · Next.js · Node.js · Express · Tailwind — Web stack</li><li>MongoDB · MySQL · PostgreSQL — Databases</li><li>AWS (EC2, S3, IAM) · Google Cloud — Cloud</li><li>Docker · Kubernetes · Git · GitHub · Postman — DevOps</li><li>Artificial Neural Networks · Machine Learning — AI/ML</li></ul>'},
+  certifications:{title:'Certifications & Awards',sub:'Achievements · Recognitions',bg:'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?w=700&q=80',desc:'Recognized across national-level competitions and certified by top institutions.',extra:'<ul class="bullet-list" style="margin-top:12px;"><li>🥇 FinFiesta Hackathon — Top 20 teams · IIT Delhi · NPCI</li><li>📜 Data Analysis with Microsoft Excel · Microsoft · Coursera</li><li>⚛️ WISER Quantum Fundamentals — Top 3,000 out of 65,000+ participants</li></ul>'},
+  projects:{title:'Projects',sub:'Machine Learning · Web Development',bg:'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=700&q=80',desc:'Hands-on projects spanning AI/ML and full-stack web development.',extra:'<ul class="bullet-list" style="margin-top:12px;"><li>📊 Customer Churn Modelling — ANN model, data cleaning, accuracy & confusion matrix evaluation</li><li>🎵 Mini Music Player — HTML/CSS/JS, full playback controls, intuitive UI</li></ul>'},
+  churn:{title:'Customer Churn Modelling',sub:'Python · ANN · Machine Learning · Mar–Apr 2025',bg:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&q=80',desc:'Built a machine learning model using an Artificial Neural Network to predict customer churn. Cleaned and prepared data by encoding categorical values and scaling features. Evaluated using accuracy, confusion matrix, and other performance metrics.',extra:'<div style="margin-top:12px;"><span class="tag">Python</span><span class="tag">ANN</span><span class="tag">Data Cleaning</span><span class="tag">Feature Scaling</span><span class="tag">Confusion Matrix</span></div>'},
+  music:{title:'Mini Music Player',sub:'HTML · CSS · JavaScript · Feb–Mar 2025',bg:'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=700&q=80',desc:'A fully functional music player with an appealing UI. Users can browse a song list, select tracks, and control playback with play, pause, next, and previous buttons. Designed for a smooth and enjoyable experience.',extra:'<div style="margin-top:12px;"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">UI Design</span></div>'},
+  hackathon:{title:'FinFiesta Hackathon — Top 20 Teams',sub:'IIT Delhi · NPCI · National Level',bg:'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=700&q=80',desc:'Selected among the top 20 teams out of hundreds of participants in the FinFiesta Hackathon conducted by IIT Delhi under NPCI. A national-level achievement demonstrating problem-solving and teamwork.',extra:'<div style="margin-top:12px;"><span class="tag">🥇 Top 20 Nationally</span><span class="tag">IIT Delhi</span><span class="tag">NPCI</span></div>'},
+  excel:{title:'Data Analysis with Microsoft Excel',sub:'Microsoft · Coursera Certification',bg:'https://images.unsplash.com/photo-1543286386-713bdd548da4?w=700&q=80',desc:'Certified in Preparing Data for Analysis with Microsoft Excel — an online non-credit course authorized by Microsoft and offered through Coursera.',extra:'<div style="margin-top:12px;"><span class="tag">Microsoft</span><span class="tag">Coursera</span><span class="tag">Data Analysis</span></div>'},
+  quantum:{title:'WISER Quantum Fundamentals Program',sub:'Top 3,000 out of 65,000+ Participants',bg:'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=700&q=80',desc:'Selected among the top 3,000 participants out of 65,000+ in the WISER Quantum Fundamentals Program for advanced training in Quantum Algorithms.',extra:'<div style="margin-top:12px;"><span class="tag">⚛️ Top 3K / 65K+</span><span class="tag">Quantum Algorithms</span><span class="tag">WISER</span></div>'},
+  contact:{title:'Contact Me',sub:'Let\'s build something great together',bg:'https://images.unsplash.com/photo-1596524430615-b46475ddff6e?w=700&q=80',desc:'I\'m actively looking for opportunities as a Software Developer or AI/ML Engineer. Feel free to reach out!',extra:'<ul class="bullet-list" style="margin-top:12px;"><li>📞 +91-9014511724</li><li>📍 Andhra Pradesh, India</li><li>💼 <a href="https://linkedin.com/in/mvsk1" target="_blank" style="color:#64ffda;">linkedin.com/in/mvsk1</a></li><li>💻 <a href="https://github.com/vskrishna9618" target="_blank" style="color:#64ffda;">github.com/vskrishna9618</a></li><li>🧩 <a href="https://leetcode.com/u/Venkata_Sai_Krishna_07/" target="_blank" style="color:#64ffda;">leetcode.com/u/Venkata_Sai_Krishna_07</a></li></ul>'},
+  github:{title:'GitHub',sub:'Open Source · Code Portfolio',bg:'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=700&q=80',desc:'Check out my code repositories and open source contributions on GitHub.',extra:'<div style="margin-top:12px;"><span class="tag"><a href="https://github.com/vskrishna9618" target="_blank" style="color:#64ffda;">github.com/vskrishna9618</a></span></div>'},
+  linkedin:{title:'LinkedIn',sub:'Professional Network',bg:'https://images.unsplash.com/photo-1611944212129-29977ae1398c?w=700&q=80',desc:'Connect with me professionally on LinkedIn for opportunities and networking.',extra:'<div style="margin-top:12px;"><span class="tag"><a href="https://linkedin.com/in/mvsk1" target="_blank" style="color:#64ffda;">linkedin.com/in/mvsk1</a></span></div>'},
+  leetcode:{title:'LeetCode',sub:'Problem Solving · DSA',bg:'https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=700&q=80',desc:'Check out my problem solving journey on LeetCode.',extra:'<div style="margin-top:12px;"><span class="tag"><a href="https://leetcode.com/u/Venkata_Sai_Krishna_07/" target="_blank" style="color:#64ffda;">leetcode.com/u/Venkata_Sai_Krishna_07</a></span></div>'},
+  python:{title:'Python',sub:'Programming · ML · Automation',bg:'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=700&q=80',desc:'Core language for Machine Learning, data analysis, REST API development, and automation scripts.',extra:'<div style="margin-top:12px;"><span class="tag">ML Models</span><span class="tag">REST APIs</span><span class="tag">Data Analysis</span><span class="tag">Automation</span></div>'},
+  react:{title:'React / Next.js',sub:'Frontend Development',bg:'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=700&q=80',desc:'Building modern, responsive, and dynamic user interfaces with React and Next.js. Styled with Tailwind CSS and Material UI.',extra:'<div style="margin-top:12px;"><span class="tag">React</span><span class="tag">Next.js</span><span class="tag">Tailwind</span><span class="tag">Material UI</span></div>'},
+  backend:{title:'Node.js / Express',sub:'Backend Development',bg:'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80',desc:'Server-side development with Node.js and Express, building scalable REST APIs and integrating with databases using Prisma and Mongoose.',extra:'<div style="margin-top:12px;"><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">Prisma</span><span class="tag">Mongoose</span></div>'},
+  databases:{title:'Databases',sub:'MongoDB · MySQL · PostgreSQL',bg:'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=700&q=80',desc:'Experience with both SQL and NoSQL databases for designing efficient, scalable data storage solutions.',extra:'<div style="margin-top:12px;"><span class="tag">MongoDB</span><span class="tag">MySQL</span><span class="tag">PostgreSQL</span><span class="tag">Firebase</span></div>'},
+  cloud:{title:'Cloud Platforms',sub:'AWS · Google Cloud',bg:'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=700&q=80',desc:'Deploying and managing applications on AWS and Google Cloud Platform with services like EC2, S3, and IAM.',extra:'<div style="margin-top:12px;"><span class="tag">AWS EC2</span><span class="tag">S3</span><span class="tag">IAM</span><span class="tag">Google Cloud</span></div>'},
+  devtools:{title:'DevOps Tools',sub:'Docker · Kubernetes · Git',bg:'https://images.unsplash.com/photo-1605745341112-85968b19335b?w=700&q=80',desc:'Containerization and orchestration with Docker and Kubernetes. Version control and collaboration with Git and GitHub.',extra:'<div style="margin-top:12px;"><span class="tag">Docker</span><span class="tag">Kubernetes</span><span class="tag">Git</span><span class="tag">GitHub</span><span class="tag">Postman</span></div>'},
+  ml:{title:'AI / Machine Learning',sub:'ANN · Data Science',bg:'https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=700&q=80',desc:'Building and training machine learning models including Artificial Neural Networks for classification and prediction tasks.',extra:'<div style="margin-top:12px;"><span class="tag">ANN</span><span class="tag">Classification</span><span class="tag">Data Preprocessing</span><span class="tag">Model Evaluation</span></div>'},
+  java:{title:'Java & C++',sub:'OOP · Data Structures & Algorithms',bg:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=700&q=80',desc:'Strong foundation in Java and C++ with expertise in Object-Oriented Programming and Data Structures & Algorithms.',extra:'<div style="margin-top:12px;"><span class="tag">Java</span><span class="tag">C++</span><span class="tag">OOP</span><span class="tag">DSA</span></div>'},
+  sdlc:{title:'Full SDLC',sub:'Agile · Requirements to Deployment',bg:'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=700&q=80',desc:'End-to-end participation in the Software Development Life Cycle — from gathering requirements, architecture design, development, testing, to production deployment in an Agile environment.',extra:'<div style="margin-top:12px;"><span class="tag">Agile</span><span class="tag">Scrum</span><span class="tag">Code Reviews</span><span class="tag">SDLC</span></div>'},
+  apis:{title:'RESTful APIs',sub:'Python · SQL · Integration',bg:'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80',desc:'Designed and built RESTful APIs integrating front-end and back-end components, ensuring smooth and efficient data flow across applications.',extra:'<div style="margin-top:12px;"><span class="tag">REST</span><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Postman</span></div>'},
+};
+
+let currentProfile = 'Recruiter';
+let currentEmoji = '💼';
+
+// ── SEQUENCE ──
+window.addEventListener('load', () => {
+  // Step 1: show intro for 2.8s
+  setTimeout(() => {
+    document.getElementById('intro').style.opacity = '0';
+    document.getElementById('intro').style.transition = 'opacity 0.6s';
+    setTimeout(() => {
+      document.getElementById('intro').style.display = 'none';
+      document.getElementById('who').style.display = 'flex';
+    }, 600);
+  }, 2800);
+});
+
+function selectProfile(name, emoji) {
+  currentProfile = name;
+  currentEmoji = emoji;
+  document.getElementById('who').style.display = 'none';
+  // Show doc animation
+  const docAnim = document.getElementById('doc-anim');
+  docAnim.style.display = 'flex';
+  const texts = ['Loading your profile...', 'Fetching resume data...', 'Preparing your experience...', 'Almost ready...'];
+  let i = 0;
+  const textEl = document.getElementById('doc-text');
+  const textInterval = setInterval(() => {
+    i++;
+    if(i < texts.length) textEl.textContent = texts[i];
+  }, 600);
+  // Animate doc sheets
+  let angle = 0;
+  const docInterval = setInterval(() => {
+    angle += 5;
+    document.querySelector('.doc-sheet.behind1').style.transform = `rotate(${-3 + Math.sin(angle*0.1)*4}deg) translateY(${Math.sin(angle*0.08)*3}px)`;
+    document.querySelector('.doc-sheet.behind2').style.transform = `rotate(${3 + Math.cos(angle*0.1)*4}deg) translateY(${Math.cos(angle*0.08)*3}px)`;
+  }, 30);
+  setTimeout(() => {
+    clearInterval(textInterval);
+    clearInterval(docInterval);
+    docAnim.style.opacity = '0';
+    docAnim.style.transition = 'opacity 0.5s';
+    setTimeout(() => {
+      docAnim.style.display = 'none';
+      docAnim.style.opacity = '1';
+      showApp();
+    }, 500);
+  }, 2600);
+}
+
+function showApp() {
+  const app = document.getElementById('app');
+  app.style.display = 'block';
+  app.style.opacity = '0';
+  app.style.transition = 'opacity 0.6s';
+  setTimeout(() => app.style.opacity = '1', 50);
+  // Update profile-specific text
+  document.getElementById('nav-profile-icon').textContent = currentEmoji;
+  document.getElementById('top-picks-title').innerHTML = `Today's Top Picks for <span style="color:#e50914;">${currentProfile}</span>`;
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, {threshold: 0.1});
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  if(nav) nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── MODAL ──
+function openModal(key) {
+  const d = modalData[key];
+  if(!d) return;
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-sub').textContent = d.sub;
+  document.getElementById('modal-desc').textContent = d.desc;
+  document.getElementById('modal-extra').innerHTML = d.extra || '';
+  document.getElementById('modal-bg').style.backgroundImage = `url('${d.bg}')`;
+  const modal = document.getElementById('modal');
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+function closeModalOutside(e) {
+  if(e.target === document.getElementById('modal')) closeModal();
+}
+function scrollSec(id){
+  const el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
